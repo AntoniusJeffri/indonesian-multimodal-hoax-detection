@@ -11,7 +11,8 @@ reflect performance on new content rather than memorised duplicates.
 
 **[Live demo](https://indonesian-multimodal-hoax-detection-bzi7q5wxb4bvhticb4fnrb.streamlit.app)**: the
 app recomputes every metric for all 10 models from the published checkpoints. The UI is in Indonesian.
-<!-- TODO: GIF -->
+
+![Demo: metrics, confusion matrices and per-pair predictions](assets/demo.gif)
 
 ![Macro-F1 comparison](assets/macro_f1_comparison.png)
 
