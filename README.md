@@ -6,9 +6,12 @@ unimodal and fusion models under a **grouped split**. Near-duplicate claims, reu
 re-posts of the same event never appear on both sides of the train/test boundary, so the scores
 reflect performance on new content rather than memorised duplicates.
 
+[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://indonesian-multimodal-hoax-detection-bzi7q5wxb4bvhticb4fnrb.streamlit.app)
 [![Model weights on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Hugging%20Face-yellow)](https://huggingface.co/AntoniusJeffri/indonesian-multimodal-hoax-detection)
 
-<!-- TODO: demo link (Hugging Face Spaces) and GIF go here once deployed -->
+**[Live demo](https://indonesian-multimodal-hoax-detection-bzi7q5wxb4bvhticb4fnrb.streamlit.app)**: the
+app recomputes every metric for all 10 models from the published checkpoints. The UI is in Indonesian.
+<!-- TODO: GIF -->
 
 ![Macro-F1 comparison](assets/macro_f1_comparison.png)
 
