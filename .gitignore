@@ -1,0 +1,30 @@
+# Large / third-party artefacts: share via Hugging Face Hub or on request, never via git
+Dataset/
+app/data/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.npz
+*.zip
+.cache/
+
+# Office documents (paper/slides are shared separately)
+*.docx
+*.pptx
+~$*
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
