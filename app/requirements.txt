@@ -1,7 +1,10 @@
 # Runtime deps for the demo app only (Streamlit Community Cloud reads this file next to app.py).
-# CPU-only PyTorch keeps the install small.
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.7.1+cpu
+# Python 3.12 recommended (3.13/3.14 also work). On Linux, CPU-only PyTorch wheels are pinned by URL
+# so every other package still comes from PyPI.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.7.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; platform_system == "Linux" and python_version == "3.12"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.7.1%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl ; platform_system == "Linux" and python_version == "3.13"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.9.1%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl ; platform_system == "Linux" and python_version == "3.14"
+torch==2.7.1 ; platform_system != "Linux"
 streamlit==1.67.0
 numpy==2.5.3
 pandas==2.3.3
