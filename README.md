@@ -16,6 +16,12 @@ app recomputes every metric for all 10 models from the published checkpoints. Th
 
 ![Macro-F1 comparison](assets/macro_f1_comparison.png)
 
+## My contribution
+
+- **System design.** Helped design a classification pipeline that combines Indonesian article text, OCR text, and image features. Contributed to the grouped evaluation design, which keeps related claims and images in the same split.
+- **Development.** Worked on the Python notebooks for data preparation and model comparison, and on the Streamlit demo for exploring model metrics and predictions.
+- **Testing and evaluation.** Compared text-only, image-only, and fusion models on the grouped test set and audited deploy set. Used macro-F1 and confusion matrices to examine missed hoaxes and false alarms.
+
 ## Highlights
 
 - **Final model: macro-F1 0.974 on the grouped test set** (95% CI 0.957–0.988, n = 421). On an
@@ -162,6 +168,5 @@ Evaluation*. Manuscript prepared for the Journal of Applied Data Sciences (JADS)
 ## Context
 
 Final project for IS794 Deep Learning (Group 08), Information Systems Study Program.
-<!-- TODO: add "My contribution" section -->
 
 See [MODEL_CARD.md](MODEL_CARD.md) for intended use, limitations and ethical considerations.
