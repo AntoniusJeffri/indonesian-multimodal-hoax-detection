@@ -3,11 +3,14 @@
 Ported from notebooks/02_Preprocess.ipynb and 03_Model.ipynb. The settings below must stay equal to
 the ones used in training; scripts/check_pipeline.py compares the output with the stored features.
 """
+import ctypes
 import gc
 import html
 import json
 import re
+import sys
 import unicodedata
+from threading import Lock
 
 import numpy as np
 import torch
@@ -102,12 +105,22 @@ def mean_pool(hidden, mask):
     return (hidden * mask).sum(1) / mask.sum(1).clamp(min=1)
 
 
+def release_memory():
+    """Release temporary CPU allocations between encoders on a memory-limited host."""
+    gc.collect()
+    if sys.platform == 'linux':
+        trim = getattr(ctypes.CDLL(None), 'malloc_trim', None)
+        if trim is not None:
+            trim(0)
+
+
 class Pipeline:
     """Small encoders stay in memory. The two language models (about 0.5 GB each) are loaded one at a
     time and released, so the app fits a small free host. keep_loaded=True trades memory for speed."""
 
     def __init__(self, keep_loaded=False):
         self.kept = {} if keep_loaded else None
+        self._lock = Lock()
         import easyocr
         from torchvision.models import EfficientNet_B0_Weights, ResNet18_Weights, efficientnet_b0, resnet18
         self.reader = easyocr.Reader(['id', 'en'], gpu=False, verbose=False)
@@ -147,6 +160,7 @@ class Pipeline:
         pixels = CLIPImageProcessor.from_pretrained(CLIP_IMAGE, revision=CLIP_IMAGE_REVISION)(images=image, return_tensors='pt')
         a = vision(**pixels).image_embeds[0]
         del vision
+        release_memory()
         tokenizer = AutoTokenizer.from_pretrained(CLIP_TEXT, revision=CLIP_TEXT_REVISION)
         net = self.load('clip_text', lambda: AutoModel.from_pretrained(CLIP_TEXT, revision=CLIP_TEXT_REVISION).eval())
         batch = tokenizer([text], truncation=True, max_length=128, return_tensors='pt')
@@ -154,7 +168,7 @@ class Pipeline:
         dense = load_file(hf_hub_download(CLIP_TEXT, '2_Dense/model.safetensors', revision=CLIP_TEXT_REVISION))['linear.weight']
         b = (pooled @ dense.T)[0]
         del net
-        gc.collect()
+        release_memory()
         return float(torch.nn.functional.cosine_similarity(a, b, dim=0))
 
     def encode_text(self, texts, ocr):
@@ -167,16 +181,26 @@ class Pipeline:
             batch = tokenizer([text], text_pair=[ocr], truncation='longest_first', max_length=256, return_tensors='pt')
             rows.append(mean_pool(net(**batch).last_hidden_state, batch['attention_mask']).numpy())
         del net
-        gc.collect()
+        release_memory()
         return rows
 
     @torch.inference_mode()
     def run(self, image, title, body='', step=lambda name, seen: None, politics_only=False):
         """step(name, seen) is called before each step with the values found so far."""
+        # The cached pipeline is shared by Streamlit sessions; do not load heavy encoders concurrently.
+        with self._lock:
+            release_memory()
+            try:
+                return self._run(image, title, body, step, politics_only)
+            finally:
+                release_memory()
+
+    def _run(self, image, title, body, step, politics_only):
         seen = dict(size=image.size)
         step('ocr', seen)
         sharp = sharpness(image)
         boxes = self.read_text(image) if sharp >= MIN_SHARPNESS else []
+        release_memory()
         ocr = clean_text(' '.join(text for _, text, kept in boxes if kept))
         title = clean_text(title, title=True)
         base = normalize(title + '. ' + clean_text(body))
