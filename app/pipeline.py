@@ -139,9 +139,11 @@ class Pipeline:
     def clip_cosine(self, image, text):
         from huggingface_hub import hf_hub_download
         from safetensors.torch import load_file
-        from transformers import AutoModel, AutoTokenizer, CLIPImageProcessor, CLIPVisionModelWithProjection
+        from transformers import AutoModel, AutoTokenizer, CLIPImageProcessor, CLIPVisionConfig, CLIPVisionModelWithProjection
         vision = self.load('vision', lambda: CLIPVisionModelWithProjection.from_pretrained(
-            CLIP_IMAGE, revision=CLIP_IMAGE_REVISION, use_safetensors=False).eval())
+            CLIP_IMAGE, revision=CLIP_IMAGE_REVISION,
+            config=CLIPVisionConfig.from_pretrained(CLIP_IMAGE, revision=CLIP_IMAGE_REVISION),
+            use_safetensors=False).eval())
         pixels = CLIPImageProcessor.from_pretrained(CLIP_IMAGE, revision=CLIP_IMAGE_REVISION)(images=image, return_tensors='pt')
         a = vision(**pixels).image_embeds[0]
         del vision
