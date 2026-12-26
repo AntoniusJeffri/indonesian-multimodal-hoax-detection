@@ -9,10 +9,11 @@ reflect performance on new content rather than memorised duplicates.
 [![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://indonesian-multimodal-hoax-detection-bzi7q5wxb4bvhticb4fnrb.streamlit.app)
 [![Model weights on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Hugging%20Face-yellow)](https://huggingface.co/AntoniusJeffri/indonesian-multimodal-hoax-detection)
 
-**[Live demo](https://indonesian-multimodal-hoax-detection-bzi7q5wxb4bvhticb4fnrb.streamlit.app)**: the
-app recomputes every metric for all 10 models from the published checkpoints. The UI is in Indonesian.
+**[Live demo](https://indonesian-multimodal-hoax-detection-bzi7q5wxb4bvhticb4fnrb.streamlit.app)**: check
+a political post and follow each step from the image and text to the hoax score. An animated diagram shows the
+step that is running, and the result explains the values behind the score. The interface is in English and Indonesian.
 
-![Demo: metrics, confusion matrices and per-pair predictions](assets/demo.gif)
+![Demo: a political hoax scored by the final model, with the animated pipeline and the steps behind the score](assets/demo.png)
 
 ![Macro-F1 comparison](assets/macro_f1_comparison.png)
 
@@ -109,6 +110,13 @@ Macro-F1. Full tables are in [`results/`](results).
 - **DL-B3 scores slightly higher on deploy, but the difference is not significant** (p = 0.69). The final
   choice stayed with the rule fixed before testing (best validation F1) instead of switching after
   seeing deploy results.
+- **A missing article body looks like a hoax to the final model.** Every real article in the training data
+  has body text. When the body was removed from 20 real audited articles, the final model flagged 18 as
+  hoaxes. The demo therefore scores posts without body text with the *title + OCR* variant of DL-B2
+  (macro-F1 0.920 on the deploy set).
+- **A hoax written like a news report can pass as real.** In a manual test with a
+  false claim that the cabinet secretary was replaced, the final model gave a hoax score below 1%. The text reads
+  like ordinary news. The image-only ResNet-18 scored the same post 98%.
 - **Unseen events are the hardest case.** In an event-novel hold-out (5 folds), macro-F1 on
   event-linked items drops to about 0.82 and hoax recall to about 0.79
   ([`results/event_novel_holdout.csv`](results/event_novel_holdout.csv)).
@@ -117,10 +125,17 @@ Macro-F1. Full tables are in [`results/`](results).
 
 ```
 notebooks/   01_EDA → 02_Preprocess → 03_Model → 04_Deploy (outputs kept for reading on GitHub)
-app/         Streamlit app: metrics, confusion matrices and per-sample predictions for all 10 models
+app/app.py          Streamlit interface (text in strings.py, styling in style.css)
+app/pipeline.py     preprocessing and frozen encoders for a new post
+app/topic.py        keyword check that stops posts that are not about politics
+app/flow.py         animated pipeline diagram
+app/evaluation.py   model heads, checkpoint loading and metrics
+app/samples/        four political example posts, with sources in samples.json
 app/models/  contracts, vocabularies, test/deploy predictions (weights *.pt: Hugging Face Hub)
 app/download_weights.py  fetches the weights from Hugging Face Hub
 scripts/     make_light_data.py: builds the public demo data from the full deploy data
+             check_pipeline.py: compares the live pipeline with the stored experiment features
+             check_topic.py: measures the politics check on the full dataset
 results/     CSV/JSON of test, deploy, random-vs-grouped split and event-novel results
 assets/      figures for this README
 MODEL_CARD.md
@@ -157,8 +172,19 @@ data. To use local files instead, set `HOAX_MODELS_DIR` / `HOAX_DATA_DIR`. To fe
 weights, run `python app/download_weights.py`. `app/requirements.txt` is a slim CPU-only set for
 hosting (e.g. Streamlit Community Cloud).
 
-The app UI is in Indonesian. The "Pasangan baru" (new sample) tab needs the full preprocessing pipeline
-(crop, EasyOCR, CLIP, IndoBERT), which is not part of this repository.
+Before scoring, the demo looks for Indonesian political terms and stops if it finds none. This keyword check was
+added for the demo and is not part of the trained model. It accepts 231 of the 241 audited political posts (96%),
+but also 117 of the 290 development posts that the dataset dropped as off-topic (40%).
+
+The first check of a new post also downloads the public encoders (IndoBERT, CLIP, ResNet-18,
+EfficientNet-B0 and EasyOCR, about 1.8 GB in total). Later checks took 8 to 14 seconds on a laptop CPU, with a peak of
+1.6 GB of memory.
+
+[`app/pipeline.py`](app/pipeline.py) repeats the preprocessing from the notebooks. To confirm that it
+matches the experiment, run `python scripts/check_pipeline.py <dataset_dir> <full_deploy_data_dir>`.
+On 47 audited pairs, all predictions were the same and no hoax score moved by more than 0.005. In a separate
+sample of 10 pairs, one score moved by 0.06 without changing the prediction. EasyOCR does not always read an
+image in exactly the same way, which accounts for most of the differences in the text features.
 
 ## Paper
 

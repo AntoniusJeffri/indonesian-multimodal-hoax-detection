@@ -55,6 +55,11 @@ train-overlap audit count towards the metrics. CIs are bootstrap percentiles (5,
   fact-check archives. Template crop removes known frames, but stamps inside the image were kept
   (`preserve_internal_stamps: true`). The model may partly learn *where an item came from* rather than
   *whether it is true*.
+- **Missing body text.** Every real article in the training data has body text, so DL-B2 with full input reads
+  an empty body as a hoax signal: it flagged 18 of 20 real audited articles once their body was removed.
+  Use the `R2_title_OCR/DL-B2` checkpoint for posts without body text.
+- **News-style hoaxes.** A hoax written like a news report can score as real. In a manual test, a false claim
+  about a new cabinet secretary got a hoax score below 1%.
 - **Text dominance.** The text-only IndoBERT model is statistically indistinguishable from the fusion
   model, so the image branch adds little. Image-only manipulations with neutral text are likely
   to be missed.

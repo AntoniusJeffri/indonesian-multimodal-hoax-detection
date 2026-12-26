@@ -1,0 +1,15 @@
+[theme]
+base = "light"
+primaryColor = "#2a5fd6"
+backgroundColor = "#f6f9ff"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#13224f"
+borderColor = "#d3def4"
+baseRadius = "12px"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+
+[server]
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false

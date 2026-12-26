@@ -6,7 +6,7 @@ Output (what the Hugging Face Space ships):
   deploy_fitur.npz          frozen encoder features used by the models + precomputed BiLSTM token ids
   deploy_records.csv        id, title, label, metric_eligible, clip_cosine, short OCR snippet
   arsip_prediksi_deploy.csv archived experiment predictions (for the "identical to archive" check)
-Tokenisation below is copied verbatim from app/app.py so the BiLSTM inputs are identical.
+Tokenisation below is copied verbatim from app/evaluation.py so the BiLSTM inputs are identical.
 """
 import json
 import re
